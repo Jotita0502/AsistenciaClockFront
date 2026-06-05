@@ -1,0 +1,157 @@
+<div class="page-header mb-4">
+  <div>
+    <h3 class="mb-0">Workspaces</h3>
+    <small class="text-muted">Gestión de espacios de trabajo</small>
+  </div>
+
+  <button
+    class="btn btn-primary action-button"
+    (click)="mostrarFormulario = !mostrarFormulario"
+  >
+    {{ mostrarFormulario ? 'Cancelar' : '+ Nuevo workspace' }}
+  </button>
+</div>
+
+<div class="form-card mb-4" *ngIf="mostrarFormulario">
+  <div class="card-body">
+    <div class="form-title">
+      <h5 class="mb-1">
+        {{ modoEdicion ? 'Editar workspace' : 'Nuevo workspace' }}
+      </h5>
+      <small class="text-muted">
+        Registra espacios de trabajo y asígnalos a un owner.
+      </small>
+    </div>
+
+    <form (ngSubmit)="guardarWorkspace()">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="nombre">Nombre</label>
+          <input
+            id="nombre"
+            class="form-control custom-input"
+            name="nombre"
+            [(ngModel)]="nuevoWorkspace.nombre"
+          />
+        </div>
+
+        <div class="col-md-6" *ngIf="usuarioActual?.rol === 'ADMIN'">
+          <label class="form-label" for="owner_id">Owner</label>
+          <select
+            id="owner_id"
+            class="form-select custom-input"
+            name="owner_id"
+            [(ngModel)]="nuevoWorkspace.owner_id"
+          >
+            <option [ngValue]="0" disabled>Seleccione un owner</option>
+
+            <option *ngFor="let usuario of usuarios" [ngValue]="usuario.id">
+              ID: {{ usuario.id }} - {{ usuario.nombre }} - {{ usuario.rol }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-12">
+          <label class="form-label" for="descripcion">Descripción</label>
+
+          <textarea
+            id="descripcion"
+            class="form-control custom-input"
+            name="descripcion"
+            rows="3"
+            [(ngModel)]="nuevoWorkspace.descripcion"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-success action-button" type="submit">
+          {{ modoEdicion ? 'Actualizar workspace' : 'Guardar workspace' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div *ngIf="loading" class="alert alert-info custom-alert">
+  Cargando workspaces...
+</div>
+
+<div class="table-card" *ngIf="!loading">
+  <div class="table-card-header">
+    <div>
+      <strong>Listado de workspaces</strong>
+      <small>
+        {{ workspacesFiltrados.length }} de {{ workspaces.length }} registros
+        encontrados
+      </small>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        class="form-control custom-input"
+        placeholder="Buscar workspace..."
+        [(ngModel)]="filtro"
+      />
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Workspace</th>
+          <th>Descripción</th>
+          <th>Owner</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let workspace of workspacesFiltrados">
+          <td>
+            <span class="id-pill">#{{ workspace.id }}</span>
+          </td>
+
+          <td>
+            <div class="workspace-cell">
+              <div class="workspace-icon">🏢</div>
+              <strong>{{ workspace.nombre }}</strong>
+            </div>
+          </td>
+
+          <td class="description-cell">{{ workspace.descripcion }}</td>
+
+          <td>
+            <span class="owner-badge"> {{ obtenerOwner(workspace) }} </span>
+          </td>
+
+          <td class="text-end">
+            <button
+              class="btn btn-sm btn-outline-primary me-2"
+              (click)="editarWorkspace(workspace)"
+            >
+              Editar
+            </button>
+
+            <button
+              *ngIf="usuarioActual?.rol === 'ADMIN'"
+              class="btn btn-sm btn-outline-danger"
+              (click)="eliminarWorkspace(workspace.id)"
+            >
+              Eliminar
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="workspacesFiltrados.length === 0">
+          <td colspan="5" class="text-center text-muted py-4">
+            No se encontraron resultados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

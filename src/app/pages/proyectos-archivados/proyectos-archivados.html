@@ -1,0 +1,107 @@
+<div class="page-header mb-4">
+  <div>
+    <h3 class="mb-0">Proyectos archivados</h3>
+    <small class="text-muted">
+      Listado de proyectos archivados del sistema
+    </small>
+  </div>
+</div>
+
+<div *ngIf="loading" class="alert alert-info custom-alert">
+  Cargando proyectos archivados...
+</div>
+
+<div class="table-card" *ngIf="!loading">
+  <div class="table-card-header">
+    <div>
+      <strong>Archivados</strong>
+      <small>
+        {{ proyectosFiltrados.length }} de {{ proyectos.length }} registros
+        encontrados
+      </small>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        class="form-control custom-input"
+        placeholder="Buscar proyecto archivado..."
+        [(ngModel)]="filtro"
+      />
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Proyecto</th>
+          <th>Workspace</th>
+          <th>Color</th>
+          <th>Facturable</th>
+          <th>Estado</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let proyecto of proyectosFiltrados">
+          <td>
+            <span class="id-pill">#{{ proyecto.id }}</span>
+          </td>
+
+          <td>
+            <div class="project-cell">
+              <div
+                class="project-dot"
+                [style.backgroundColor]="proyecto.color"
+              ></div>
+              <strong>{{ proyecto.nombre }}</strong>
+            </div>
+          </td>
+
+          <td>
+            <span class="workspace-badge">
+              {{ obtenerWorkspace(proyecto) }}
+            </span>
+          </td>
+
+          <td>
+            <span class="color-badge" [style.backgroundColor]="proyecto.color">
+              {{ proyecto.color }}
+            </span>
+          </td>
+
+          <td>
+            <span
+              class="status-badge"
+              [ngClass]="proyecto.billable ? 'yes' : 'no'"
+            >
+              {{ proyecto.billable ? 'Sí' : 'No' }}
+            </span>
+          </td>
+
+          <td>
+            <span class="status-badge archived"> Archivado </span>
+          </td>
+
+          <td class="text-end">
+            <button
+              class="btn btn-sm btn-outline-success"
+              (click)="restaurarProyecto(proyecto.id)"
+            >
+              Restaurar
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="proyectosFiltrados.length === 0">
+          <td colspan="7" class="text-center text-muted py-4">
+            No se encontraron proyectos archivados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

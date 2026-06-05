@@ -1,0 +1,235 @@
+<div class="page-header mb-4">
+  <div>
+    <h3 class="mb-0">Timers</h3>
+    <small class="text-muted">Control de tiempo e historial de trabajo</small>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="timer-card">
+      <div class="timer-card-header">
+        <strong>Timer actual</strong>
+        <span *ngIf="timerActivo" class="active-dot">Activo</span>
+      </div>
+
+      <div class="card-body px-4 py-4">
+        <div *ngIf="timerActivo; else sinTimer">
+          <div class="timer-display">
+            <span>Tiempo en curso</span>
+            <h1>{{ tiempoActual }}</h1>
+          </div>
+
+          <div class="timer-info">
+            <p>
+              <strong>Workspace:</strong>
+              {{ obtenerWorkspace(timerActivo.workspace_id) }}
+            </p>
+            <p>
+              <strong>Proyecto:</strong>
+              {{ obtenerProyecto(timerActivo.proyecto_id) }}
+            </p>
+            <p>
+              <strong>Tarea:</strong>
+              {{ obtenerTarea(timerActivo.tarea_id) }}
+            </p>
+            <p>
+              <strong>Descripción:</strong>
+              {{ timerActivo.descripcion }}
+            </p>
+            <p>
+              <strong>Inicio:</strong>
+              {{ timerActivo.inicio }}
+            </p>
+            <p>
+              <strong>Facturable:</strong>
+              {{ timerActivo.billable ? 'Sí' : 'No' }}
+            </p>
+          </div>
+
+          <button
+            class="btn btn-danger w-100 action-button"
+            (click)="detenerTimer()"
+            [disabled]="loading"
+          >
+            Detener timer
+          </button>
+        </div>
+
+        <ng-template #sinTimer>
+          <div class="empty-timer-box">
+            <span>⏱️</span>
+            <div>
+              <strong>No hay timer activo</strong>
+              <small>Completa los datos para iniciar un nuevo registro.</small>
+            </div>
+          </div>
+
+          <form (ngSubmit)="iniciarTimer()">
+            <div class="mb-3">
+              <label class="form-label" for="workspace_id">Workspace</label>
+              <select
+                id="workspace_id"
+                class="form-select custom-input"
+                name="workspace_id"
+                [(ngModel)]="nuevoTimer.workspace_id"
+                (change)="cambiarWorkspace()"
+              >
+                <option [ngValue]="0" disabled>Seleccione un workspace</option>
+                <option
+                  *ngFor="let workspace of workspaces"
+                  [ngValue]="workspace.id"
+                >
+                  ID: {{ workspace.id }} - {{ workspace.nombre }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="proyecto_id">Proyecto</label>
+              <select
+                id="proyecto_id"
+                class="form-select custom-input"
+                name="proyecto_id"
+                [(ngModel)]="nuevoTimer.proyecto_id"
+                (change)="cambiarProyecto()"
+              >
+                <option [ngValue]="0" disabled>Seleccione un proyecto</option>
+                <option
+                  *ngFor="let proyecto of proyectosFiltrados"
+                  [ngValue]="proyecto.id"
+                >
+                  ID: {{ proyecto.id }} - {{ proyecto.nombre }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="tarea_id">Tarea</label>
+              <select
+                id="tarea_id"
+                class="form-select custom-input"
+                name="tarea_id"
+                [(ngModel)]="nuevoTimer.tarea_id"
+              >
+                <option [ngValue]="null">Sin tarea</option>
+                <option
+                  *ngFor="let tarea of tareasFiltradas"
+                  [ngValue]="tarea.id"
+                >
+                  ID: {{ tarea.id }} - {{ tarea.nombre }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="descripcion">Descripción</label>
+              <input
+                id="descripcion"
+                type="text"
+                class="form-control custom-input"
+                name="descripcion"
+                [(ngModel)]="nuevoTimer.descripcion"
+                placeholder="Ej. Desarrollo frontend"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="billable">Facturable</label>
+              <select
+                id="billable"
+                class="form-select custom-input"
+                name="billable"
+                [(ngModel)]="nuevoTimer.billable"
+              >
+                <option [ngValue]="true">Sí</option>
+                <option [ngValue]="false">No</option>
+              </select>
+            </div>
+
+            <button
+              class="btn btn-primary w-100 action-button"
+              type="submit"
+              [disabled]="loading"
+            >
+              Iniciar timer
+            </button>
+          </form>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="table-card">
+      <div class="table-card-header">
+        <div>
+          <strong>Historial de timers</strong>
+          <small>
+            {{ historialFiltrado.length }} de {{ historial.length }} registros
+            encontrados
+          </small>
+        </div>
+
+        <div class="search-box">
+          <input
+            type="text"
+            class="form-control custom-input"
+            placeholder="Buscar timer..."
+            [(ngModel)]="filtro"
+          />
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-modern align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Proyecto</th>
+              <th>Tarea</th>
+              <th>Descripción</th>
+              <th>Duración</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let timer of historialFiltrado">
+              <td>
+                <span class="id-pill">#{{ timer.id }}</span>
+              </td>
+
+              <td>{{ obtenerProyecto(timer.proyecto_id) }}</td>
+
+              <td>{{ obtenerTarea(timer.tarea_id) }}</td>
+
+              <td>{{ timer.descripcion }}</td>
+
+              <td>
+                <span class="duration-badge">
+                  {{ formatearDuracion(timer.duracion_seg) }}
+                </span>
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [ngClass]="timer.fin ? 'finished' : 'running'"
+                >
+                  {{ timer.fin ? 'Finalizado' : 'Activo' }}
+                </span>
+              </td>
+            </tr>
+
+            <tr *ngIf="historialFiltrado.length === 0">
+              <td colspan="6" class="text-center text-muted py-4">
+                No se encontraron timers.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

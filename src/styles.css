@@ -1,1 +1,79 @@
 /* You can add global styles to this file, and also import other style files */
+@import "bootstrap/dist/css/bootstrap.min.css";
+/* PROFESIONAL */
+
+body.tema-profesional .content {
+  padding: 28px;
+}
+
+body.tema-profesional .card,
+body.tema-profesional .table-card,
+body.tema-profesional .info-card {
+  border-radius: 20px;
+}
+
+/* COMPACTO */
+
+body.tema-compacto .content {
+  padding: 16px;
+}
+
+body.tema-compacto .card,
+body.tema-compacto .table-card,
+body.tema-compacto .info-card {
+  border-radius: 12px;
+}
+
+body.tema-compacto .metric-card {
+  min-height: 90px;
+  padding: 16px;
+}
+
+body.tema-compacto .table td,
+body.tema-compacto .table th {
+  padding: 8px 10px;
+}
+
+body.tema-compacto .form-control,
+body.tema-compacto .form-select {
+  min-height: 38px;
+}
+
+body.tema-compacto .topbar {
+  height: 64px;
+}
+body.fuente-pequena {
+  font-size: 14px;
+}
+
+body.fuente-normal {
+  font-size: 16px;
+}
+
+body.fuente-grande {
+  font-size: 18px;
+}
+
+body.color-azul .btn-primary,
+body.color-azul .active-link {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+body.color-verde .btn-primary,
+body.color-verde .active-link {
+  background: #16a34a !important;
+  border-color: #16a34a !important;
+}
+
+body.color-morado .btn-primary,
+body.color-morado .active-link {
+  background: #7c3aed !important;
+  border-color: #7c3aed !important;
+}
+
+body.color-rojo .btn-primary,
+body.color-rojo .active-link {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+}

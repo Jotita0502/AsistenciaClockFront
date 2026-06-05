@@ -1,0 +1,178 @@
+<div class="page-header mb-4">
+  <div>
+    <h3 class="mb-0">Etiquetas</h3>
+    <small class="text-muted">Gestión de etiquetas por workspace</small>
+  </div>
+
+  <button
+    class="btn btn-primary action-button"
+    (click)="mostrarFormulario = !mostrarFormulario"
+  >
+    {{ mostrarFormulario ? 'Cancelar' : '+ Nueva etiqueta' }}
+  </button>
+</div>
+
+<div class="filter-card mb-4">
+  <div class="card-body">
+    <label class="form-label" for="workspaceFiltro">Workspace</label>
+
+    <select
+      id="workspaceFiltro"
+      class="form-select custom-input"
+      name="workspaceFiltro"
+      [(ngModel)]="nuevaEtiqueta.workspace_id"
+      (change)="cambiarWorkspace()"
+    >
+      <option [ngValue]="0" disabled>Seleccione un workspace</option>
+      <option *ngFor="let workspace of workspaces" [ngValue]="workspace.id">
+        ID: {{ workspace.id }} - {{ workspace.nombre }}
+      </option>
+    </select>
+  </div>
+</div>
+
+<div class="form-card mb-4" *ngIf="mostrarFormulario">
+  <div class="card-body">
+    <div class="form-title">
+      <h5 class="mb-1">
+        {{ modoEdicion ? 'Editar etiqueta' : 'Nueva etiqueta' }}
+      </h5>
+      <small class="text-muted">
+        Crea etiquetas visuales para clasificar registros de tiempo.
+      </small>
+    </div>
+
+    <form (ngSubmit)="guardarEtiqueta()">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="nombre">Nombre</label>
+
+          <input
+            id="nombre"
+            class="form-control custom-input"
+            name="nombre"
+            [(ngModel)]="nuevaEtiqueta.nombre"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="color">Color</label>
+
+          <div class="input-group">
+            <input
+              id="color"
+              type="color"
+              class="form-control form-control-color color-picker"
+              name="colorPicker"
+              [(ngModel)]="nuevaEtiqueta.color"
+            />
+
+            <input
+              class="form-control custom-input"
+              name="color"
+              [(ngModel)]="nuevaEtiqueta.color"
+              placeholder="#1D9E75"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-success action-button" type="submit">
+          {{ modoEdicion ? 'Actualizar etiqueta' : 'Guardar etiqueta' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div *ngIf="loading" class="alert alert-info custom-alert">
+  Cargando etiquetas...
+</div>
+
+<div class="table-card" *ngIf="!loading">
+  <div class="table-card-header">
+    <div>
+      <strong>Listado de etiquetas</strong>
+      <small>
+        {{ etiquetasFiltradas.length }} de {{ etiquetas.length }} registros
+        encontrados
+      </small>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        class="form-control custom-input"
+        placeholder="Buscar etiqueta..."
+        [(ngModel)]="filtro"
+      />
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Etiqueta</th>
+          <th>Workspace</th>
+          <th>Color</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let etiqueta of etiquetasFiltradas">
+          <td>
+            <span class="id-pill">#{{ etiqueta.id }}</span>
+          </td>
+
+          <td>
+            <div class="tag-cell">
+              <div
+                class="tag-dot"
+                [style.backgroundColor]="etiqueta.color"
+              ></div>
+              <strong>{{ etiqueta.nombre }}</strong>
+            </div>
+          </td>
+
+          <td>
+            <span class="workspace-badge">
+              {{ obtenerWorkspace(etiqueta) }}
+            </span>
+          </td>
+
+          <td>
+            <span class="color-badge" [style.backgroundColor]="etiqueta.color">
+              {{ etiqueta.color }}
+            </span>
+          </td>
+
+          <td class="text-end">
+            <button
+              class="btn btn-sm btn-outline-primary me-2"
+              (click)="editarEtiqueta(etiqueta)"
+            >
+              Editar
+            </button>
+
+            <button
+              class="btn btn-sm btn-outline-danger"
+              (click)="eliminarEtiqueta(etiqueta.id)"
+            >
+              Eliminar
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="etiquetasFiltradas.length === 0">
+          <td colspan="5" class="text-center text-muted py-4">
+            No se encontraron etiquetas para este workspace.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,153 @@
+<div class="page-header mb-4">
+  <div>
+    <h3 class="mb-0">Tareas</h3>
+    <small class="text-muted">Gestión de tareas por proyecto</small>
+  </div>
+
+  <button
+    class="btn btn-primary action-button"
+    (click)="mostrarFormulario = !mostrarFormulario"
+  >
+    {{ mostrarFormulario ? 'Cancelar' : '+ Nueva tarea' }}
+  </button>
+</div>
+
+<div class="form-card mb-4" *ngIf="mostrarFormulario">
+  <div class="card-body">
+    <div class="form-title">
+      <h5 class="mb-1">{{ modoEdicion ? 'Editar tarea' : 'Nueva tarea' }}</h5>
+      <small class="text-muted">
+        Registra tareas asociadas a proyectos activos.
+      </small>
+    </div>
+
+    <form (ngSubmit)="guardarTarea()">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="nombre">Nombre</label>
+          <input
+            id="nombre"
+            class="form-control custom-input"
+            name="nombre"
+            [(ngModel)]="nuevaTarea.nombre"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="proyecto_id">Proyecto</label>
+          <select
+            id="proyecto_id"
+            class="form-select custom-input"
+            name="proyecto_id"
+            [(ngModel)]="nuevaTarea.proyecto_id"
+          >
+            <option [ngValue]="0" disabled>Seleccione un proyecto</option>
+            <option *ngFor="let proyecto of proyectos" [ngValue]="proyecto.id">
+              ID: {{ proyecto.id }} - {{ proyecto.nombre }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-success action-button" type="submit">
+          {{ modoEdicion ? 'Actualizar tarea' : 'Guardar tarea' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div *ngIf="loading" class="alert alert-info custom-alert">
+  Cargando tareas...
+</div>
+
+<div class="table-card" *ngIf="!loading">
+  <div class="table-card-header">
+    <div>
+      <strong>Listado de tareas</strong>
+      <small>
+        {{ tareasFiltradas.length }} de {{ tareas.length }} registros
+        encontrados
+      </small>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        class="form-control custom-input"
+        placeholder="Buscar tarea..."
+        [(ngModel)]="filtro"
+      />
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tarea</th>
+          <th>Proyecto</th>
+          <th>Archivado</th>
+          <th>Creado</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let tarea of tareasFiltradas">
+          <td>
+            <span class="id-pill">#{{ tarea.id }}</span>
+          </td>
+
+          <td>
+            <div class="task-cell">
+              <div class="task-icon">📋</div>
+              <strong>{{ tarea.nombre }}</strong>
+            </div>
+          </td>
+
+          <td>
+            <span class="project-badge">
+              {{ obtenerProyecto(tarea) }}
+            </span>
+          </td>
+
+          <td>
+            <span
+              class="status-badge"
+              [ngClass]="tarea.archivado ? 'archived' : 'active'"
+            >
+              {{ tarea.archivado ? 'Sí' : 'No' }}
+            </span>
+          </td>
+
+          <td>{{ tarea.created_at }}</td>
+
+          <td class="text-end">
+            <button
+              class="btn btn-sm btn-outline-primary me-2"
+              (click)="editarTarea(tarea)"
+            >
+              Editar
+            </button>
+
+            <button
+              class="btn btn-sm btn-outline-danger"
+              (click)="eliminarTarea(tarea.id)"
+            >
+              Archivar
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="tareasFiltradas.length === 0">
+          <td colspan="6" class="text-center text-muted py-4">
+            No se encontraron tareas.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

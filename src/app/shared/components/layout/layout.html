@@ -1,0 +1,135 @@
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">⏱️</div>
+      <div>
+        <strong>AsistenciaClock</strong>
+        <small>Time tracking</small>
+      </div>
+    </div>
+
+    <nav class="menu">
+      <a routerLink="/dashboard" routerLinkActive="active-link">
+        <span>📊</span> Dashboard
+      </a>
+
+      <a
+        *ngIf="canSee(['ADMIN'])"
+        routerLink="/usuarios"
+        routerLinkActive="active-link"
+      >
+        <span>👥</span> Usuarios
+      </a>
+
+      <a
+        *ngIf="canSee(['ADMIN', 'MANAGER'])"
+        routerLink="/workspaces"
+        routerLinkActive="active-link"
+      >
+        <span>🏢</span> Workspaces
+      </a>
+
+      <a
+        *ngIf="canSee(['ADMIN', 'MANAGER'])"
+        routerLink="/proyectos"
+        routerLinkActive="active-link"
+      >
+        <span>📁</span> Proyectos
+      </a>
+
+      <a
+        *ngIf="canSee(['ADMIN', 'MANAGER'])"
+        routerLink="/tareas"
+        routerLinkActive="active-link"
+      >
+        <span>📋</span> Tareas
+      </a>
+      <a
+        *ngIf="canSee(['ADMIN', 'MANAGER'])"
+        routerLink="/proyectos-archivados"
+        routerLinkActive="active-link"
+      >
+        <span>🗄️</span> Archivados
+      </a>
+      <a
+        *ngIf="canSee(['ADMIN', 'MANAGER'])"
+        routerLink="/etiquetas"
+        routerLinkActive="active-link"
+      >
+        <span>🏷️</span> Etiquetas
+      </a>
+
+      <a routerLink="/timers" routerLinkActive="active-link">
+        <span>⏱️</span> Timers
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h5 class="mb-0">Panel de control</h5>
+        <small class="text-muted">
+          {{ usuario?.nombre }} · {{ usuario?.rol }}
+        </small>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="user-menu">
+          <button
+            class="user-avatar border-0"
+            type="button"
+            (click)="toggleMenuUsuario()"
+          >
+            {{ usuario?.nombre?.charAt(0) || 'U' }}
+          </button>
+
+          <div class="user-dropdown" *ngIf="menuUsuarioAbierto">
+            <a
+              class="dropdown-item"
+              routerLink="/perfil"
+              (click)="cerrarMenuUsuario()"
+            >
+              👤 Mi perfil
+            </a>
+
+            <a
+              class="dropdown-item"
+              routerLink="/configuracion"
+              (click)="cerrarMenuUsuario()"
+            >
+              ⚙️ Configuración
+            </a>
+
+            <hr />
+
+            <button
+              class="dropdown-item text-danger"
+              type="button"
+              (click)="logout()"
+            >
+              🚪 Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="content">
+      <router-outlet />
+    </section>
+    <div class="floating-timer" *ngIf="timerActivo">
+      <div>
+        <span>⏱ Timer activo</span>
+        <strong>{{ tiempoActual }}</strong>
+        <small>{{ timerActivo.descripcion }}</small>
+      </div>
+
+      <button class="btn btn-danger btn-sm" (click)="detenerTimerGlobal()">
+        Detener
+      </button>
+    </div>
+  </main>
+  <app-toast />
+  <app-confirm-modal />
+</div>

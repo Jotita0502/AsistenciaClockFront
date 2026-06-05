@@ -1,0 +1,16 @@
+<div class="toast-container-custom">
+  <div
+    class="toast-card"
+    *ngFor="let toast of toastService.toasts"
+    [ngClass]="toast.type"
+  >
+    <span>
+      {{ toast.type === 'success' ? '✅' : toast.type === 'error' ? '❌' : 'ℹ️'
+      }}
+    </span>
+
+    <p>{{ toast.message }}</p>
+
+    <button type="button" (click)="toastService.remove(toast.id)">×</button>
+  </div>
+</div>

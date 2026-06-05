@@ -1,0 +1,48 @@
+<div class="page-header mb-4">
+  <div>
+    <h3 class="mb-0">Configuración</h3>
+    <small class="text-muted">Personaliza la apariencia del sistema</small>
+  </div>
+</div>
+
+<div class="settings-card">
+  <div class="settings-section">
+    <h5>Estilo de interfaz</h5>
+    <p>Selecciona el tema visual del sistema.</p>
+
+    <select class="form-select custom-input" [(ngModel)]="tema">
+      <option value="profesional">Profesional</option>
+      <option value="compacto">Compacto</option>
+    </select>
+  </div>
+
+  <div class="settings-section">
+    <h5>Tamaño de fuente</h5>
+    <p>Ajusta el tamaño general del texto.</p>
+
+    <select class="form-select custom-input" [(ngModel)]="tamanoFuente">
+      <option value="pequena">Pequeña</option>
+      <option value="normal">Normal</option>
+      <option value="grande">Grande</option>
+    </select>
+  </div>
+
+  <div class="settings-section">
+    <h5>Color principal</h5>
+    <p>Cambia el color de acento de la interfaz.</p>
+
+    <select class="form-select custom-input" [(ngModel)]="colorPrincipal">
+      <option value="azul">Azul</option>
+      <option value="verde">Verde</option>
+      <option value="morado">Morado</option>
+      <option value="rojo">Rojo</option>
+    </select>
+  </div>
+
+  <button
+    class="btn btn-primary action-button mt-3"
+    (click)="guardarConfiguracion()"
+  >
+    Guardar configuración
+  </button>
+</div>

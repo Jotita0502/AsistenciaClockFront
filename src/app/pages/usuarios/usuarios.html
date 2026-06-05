@@ -1,0 +1,173 @@
+<div class="page-header mb-4">
+  <div>
+    <h3 class="mb-0">Usuarios</h3>
+    <small class="text-muted">Gestión de usuarios del sistema</small>
+  </div>
+
+  <button
+    class="btn btn-primary action-button"
+    (click)="mostrarFormulario = !mostrarFormulario"
+  >
+    {{ mostrarFormulario ? 'Cancelar' : '+ Nuevo usuario' }}
+  </button>
+</div>
+
+<div class="form-card mb-4" *ngIf="mostrarFormulario">
+  <div class="card-body">
+    <div class="form-title">
+      <div>
+        <h5 class="mb-1">
+          {{ modoEdicion ? 'Editar usuario' : 'Nuevo usuario' }}
+        </h5>
+        <small class="text-muted">
+          Completa los datos para registrar o actualizar un usuario.
+        </small>
+      </div>
+    </div>
+
+    <form (ngSubmit)="modoEdicion ? actualizarUsuario() : crearUsuario()">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="nombre">Nombre</label>
+          <input
+            id="nombre"
+            class="form-control custom-input"
+            name="nombre"
+            [(ngModel)]="nuevoUsuario.nombre"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="correo">Correo</label>
+          <input
+            id="correo"
+            class="form-control custom-input"
+            name="correo"
+            [(ngModel)]="nuevoUsuario.correo"
+          />
+        </div>
+
+        <div class="col-md-6" *ngIf="!modoEdicion">
+          <label class="form-label" for="password">Contraseña</label>
+          <input
+            id="password"
+            type="password"
+            class="form-control custom-input"
+            name="password"
+            [(ngModel)]="nuevoUsuario.password"
+          />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="rol">Rol</label>
+          <select
+            id="rol"
+            class="form-select custom-input"
+            name="rol"
+            [(ngModel)]="nuevoUsuario.rol"
+          >
+            <option value="ADMIN">ADMIN</option>
+            <option value="MANAGER">MANAGER</option>
+            <option value="EMPLEADO">EMPLEADO</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-success action-button" type="submit">
+          {{ modoEdicion ? 'Actualizar usuario' : 'Guardar usuario' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div *ngIf="loading" class="alert alert-info custom-alert">
+  Cargando usuarios...
+</div>
+
+<div class="table-card" *ngIf="!loading">
+  <div class="table-card-header">
+    <div>
+      <strong>Listado de usuarios</strong>
+      <small>
+        {{ usuariosFiltrados.length }} de {{ usuarios.length }} registros
+        encontrados
+      </small>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        class="form-control custom-input"
+        placeholder="Buscar usuario..."
+        [(ngModel)]="filtro"
+      />
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Usuario</th>
+          <th>Correo</th>
+          <th>Rol</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let usuario of usuariosFiltrados">
+          <td>
+            <span class="id-pill">#{{ usuario.id }}</span>
+          </td>
+
+          <td>
+            <div class="user-cell">
+              <div class="mini-avatar">{{ usuario.nombre.charAt(0) }}</div>
+              <strong>{{ usuario.nombre }}</strong>
+            </div>
+          </td>
+
+          <td>{{ usuario.correo }}</td>
+
+          <td>
+            <span
+              class="role-badge"
+              [ngClass]="{
+                admin: usuario.rol === 'ADMIN',
+                manager: usuario.rol === 'MANAGER',
+                empleado: usuario.rol === 'EMPLEADO'
+              }"
+            >
+              {{ usuario.rol }}
+            </span>
+          </td>
+
+          <td class="text-end">
+            <button
+              class="btn btn-sm btn-outline-primary me-2"
+              (click)="editarUsuario(usuario)"
+            >
+              Editar
+            </button>
+
+            <button
+              class="btn btn-sm btn-outline-danger"
+              (click)="eliminarUsuario(usuario.id)"
+            >
+              Eliminar
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="usuariosFiltrados.length === 0">
+          <td colspan="5" class="text-center text-muted py-4">
+            No hay usuarios registrados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

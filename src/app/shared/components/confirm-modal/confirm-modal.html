@@ -1,0 +1,42 @@
+<div class="modal-backdrop-custom" *ngIf="confirmService.visible">
+  <div class="confirm-modal">
+    <div
+      class="confirm-icon"
+      [ngClass]="confirmService.options.type || 'danger'"
+    >
+      {{ confirmService.options.type === 'success' ? '✅' :
+      confirmService.options.type === 'warning' ? '⚠️' :
+      confirmService.options.type === 'info' ? 'ℹ️' : '🗑️' }}
+    </div>
+
+    <h4>{{ confirmService.options.title }}</h4>
+
+    <p>{{ confirmService.options.message }}</p>
+
+    <div class="confirm-actions">
+      <button
+        type="button"
+        class="btn btn-light"
+        (click)="confirmService.cancel()"
+      >
+        {{ confirmService.options.cancelText }}
+      </button>
+
+      <button
+        type="button"
+        class="btn"
+        [ngClass]="{
+          'btn-danger': confirmService.options.type === 'danger',
+          'btn-success': confirmService.options.type === 'success',
+          'btn-warning': confirmService.options.type === 'warning',
+          'btn-primary':
+            confirmService.options.type === 'info' ||
+            !confirmService.options.type
+        }"
+        (click)="confirmService.accept()"
+      >
+        {{ confirmService.options.confirmText }}
+      </button>
+    </div>
+  </div>
+</div>

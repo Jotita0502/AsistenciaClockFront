@@ -1,0 +1,38 @@
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.settings-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 12px 28px rgb(15 23 42 / 8%);
+}
+
+.settings-section {
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.settings-section:last-of-type {
+  border-bottom: none;
+}
+
+.settings-section p {
+  color: #6b7280;
+}
+
+.custom-input {
+  max-width: 360px;
+  border-radius: 12px;
+  min-height: 44px;
+}
+
+.action-button {
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-weight: 600;
+}

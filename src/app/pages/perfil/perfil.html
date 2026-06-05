@@ -1,0 +1,165 @@
+<div class="page-header mb-4">
+  <div>
+    <h3 class="mb-0">Mi Perfil</h3>
+    <small class="text-muted">Información y configuración de tu cuenta</small>
+  </div>
+</div>
+
+<div class="profile-hero mb-4">
+  <div class="profile-avatar">{{ usuario?.nombre?.charAt(0) || 'U' }}</div>
+
+  <div class="profile-info">
+    <span class="profile-label">Cuenta activa</span>
+    <h2>{{ usuario?.nombre }}</h2>
+    <p>{{ usuario?.correo }}</p>
+
+    <span
+      class="role-badge"
+      [ngClass]="{
+        admin: usuario?.rol === 'ADMIN',
+        manager: usuario?.rol === 'MANAGER',
+        empleado: usuario?.rol === 'EMPLEADO'
+      }"
+    >
+      {{ usuario?.rol }}
+    </span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="info-card mb-4">
+      <div class="info-card-header">
+        <strong>Editar información</strong>
+        <small>Actualiza tu nombre y correo de cuenta</small>
+      </div>
+
+      <div class="card-body">
+        <form (ngSubmit)="actualizarPerfil()">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="nombre">Nombre</label>
+              <input
+                id="nombre"
+                class="form-control custom-input"
+                name="nombre"
+                [(ngModel)]="perfilForm.nombre"
+              />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="correo">Correo</label>
+              <input
+                id="correo"
+                class="form-control custom-input"
+                name="correo"
+                [(ngModel)]="perfilForm.correo"
+              />
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button class="btn btn-primary action-button" type="submit">
+              Guardar cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-header">
+        <strong>Cambiar contraseña</strong>
+        <small>Actualiza tu clave de acceso de forma segura</small>
+      </div>
+
+      <div class="card-body">
+        <form (ngSubmit)="cambiarPassword()">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="passwordActual">
+                Contraseña actual
+              </label>
+              <input
+                id="passwordActual"
+                type="password"
+                class="form-control custom-input"
+                name="passwordActual"
+                [(ngModel)]="passwordForm.passwordActual"
+              />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label" for="nuevaPassword">
+                Nueva contraseña
+              </label>
+              <input
+                id="nuevaPassword"
+                type="password"
+                class="form-control custom-input"
+                name="nuevaPassword"
+                [(ngModel)]="passwordForm.nuevaPassword"
+              />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label" for="confirmarPassword">
+                Confirmar contraseña
+              </label>
+              <input
+                id="confirmarPassword"
+                type="password"
+                class="form-control custom-input"
+                name="confirmarPassword"
+                [(ngModel)]="passwordForm.confirmarPassword"
+              />
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button class="btn btn-success action-button" type="submit">
+              Actualizar contraseña
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="summary-card mb-4">
+      <h5>Datos de cuenta</h5>
+
+      <div class="profile-detail">
+        <span>ID</span>
+        <strong>#{{ usuario?.id }}</strong>
+      </div>
+
+      <div class="profile-detail">
+        <span>Nombre</span>
+        <strong>{{ usuario?.nombre }}</strong>
+      </div>
+
+      <div class="profile-detail">
+        <span>Correo</span>
+        <strong>{{ usuario?.correo }}</strong>
+      </div>
+
+      <div class="profile-detail">
+        <span>Rol</span>
+        <strong>{{ usuario?.rol }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <h5>Permisos</h5>
+      <p>Tu acceso depende del rol asignado dentro del sistema.</p>
+
+      <ul>
+        <li *ngIf="usuario?.rol === 'ADMIN'">Gestión total del sistema</li>
+        <li *ngIf="usuario?.rol === 'MANAGER'">Gestión operativa</li>
+        <li *ngIf="usuario?.rol === 'EMPLEADO'">Registro de tiempo</li>
+      </ul>
+    </div>
+  </div>
+</div>

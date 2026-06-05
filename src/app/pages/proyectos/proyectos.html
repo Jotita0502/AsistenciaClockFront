@@ -1,0 +1,208 @@
+<div class="page-header mb-4">
+  <div>
+    <h3 class="mb-0">Proyectos</h3>
+    <small class="text-muted">Gestión de proyectos registrados</small>
+  </div>
+
+  <button
+    class="btn btn-primary action-button"
+    (click)="mostrarFormulario = !mostrarFormulario"
+  >
+    {{ mostrarFormulario ? 'Cancelar' : '+ Nuevo proyecto' }}
+  </button>
+</div>
+
+<div class="form-card mb-4" *ngIf="mostrarFormulario">
+  <div class="card-body">
+    <div class="form-title">
+      <h5 class="mb-1">
+        {{ modoEdicion ? 'Editar proyecto' : 'Nuevo proyecto' }}
+      </h5>
+      <small class="text-muted">
+        Registra proyectos asociados a un workspace.
+      </small>
+    </div>
+
+    <form (ngSubmit)="guardarProyecto()">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="nombre">Nombre</label>
+          <input
+            id="nombre"
+            class="form-control custom-input"
+            name="nombre"
+            [(ngModel)]="nuevoProyecto.nombre"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="workspace_id">Workspace</label>
+          <select
+            id="workspace_id"
+            class="form-select custom-input"
+            name="workspace_id"
+            [(ngModel)]="nuevoProyecto.workspace_id"
+          >
+            <option [ngValue]="0" disabled>Seleccione un workspace</option>
+            <option
+              *ngFor="let workspace of workspaces"
+              [ngValue]="workspace.id"
+            >
+              ID: {{ workspace.id }} - {{ workspace.nombre }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="color">Color hexadecimal</label>
+          <div class="input-group">
+            <input
+              type="color"
+              id="color"
+              class="form-control form-control-color color-picker"
+              name="colorPicker"
+              [(ngModel)]="nuevoProyecto.color"
+            />
+
+            <input
+              class="form-control custom-input"
+              name="color"
+              [(ngModel)]="nuevoProyecto.color"
+              placeholder="#FF5733"
+            />
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="billable">Facturable</label>
+          <select
+            id="billable"
+            class="form-select custom-input"
+            name="billable"
+            [(ngModel)]="nuevoProyecto.billable"
+          >
+            <option [ngValue]="true">Sí</option>
+            <option [ngValue]="false">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-success action-button" type="submit">
+          {{ modoEdicion ? 'Actualizar proyecto' : 'Guardar proyecto' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div *ngIf="loading" class="alert alert-info custom-alert">
+  Cargando proyectos...
+</div>
+
+<div class="table-card" *ngIf="!loading">
+  <div class="table-card-header">
+    <div>
+      <strong>Listado de proyectos</strong>
+      <small>
+        {{ proyectosFiltrados.length }} de {{ proyectos.length }} registros
+        encontrados
+      </small>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        class="form-control custom-input"
+        placeholder="Buscar proyecto..."
+        [(ngModel)]="filtro"
+      />
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Proyecto</th>
+          <th>Workspace</th>
+          <th>Color</th>
+          <th>Facturable</th>
+          <th>Archivado</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let proyecto of proyectosFiltrados">
+          <td>
+            <span class="id-pill">#{{ proyecto.id }}</span>
+          </td>
+
+          <td>
+            <div class="project-cell">
+              <div
+                class="project-dot"
+                [style.backgroundColor]="proyecto.color"
+              ></div>
+              <strong>{{ proyecto.nombre }}</strong>
+            </div>
+          </td>
+
+          <td>
+            <span class="workspace-badge">
+              {{ obtenerWorkspace(proyecto) }}
+            </span>
+          </td>
+
+          <td>
+            <span class="color-badge" [style.backgroundColor]="proyecto.color">
+              {{ proyecto.color }}
+            </span>
+          </td>
+
+          <td>
+            <span
+              class="status-badge"
+              [ngClass]="proyecto.billable ? 'yes' : 'no'"
+            >
+              {{ proyecto.billable ? 'Sí' : 'No' }}
+            </span>
+          </td>
+
+          <td>
+            <span
+              class="status-badge"
+              [ngClass]="proyecto.archivado ? 'archived' : 'active'"
+            >
+              {{ proyecto.archivado ? 'Sí' : 'No' }}
+            </span>
+          </td>
+
+          <td class="text-end">
+            <button
+              class="btn btn-sm btn-outline-primary me-2"
+              (click)="editarProyecto(proyecto)"
+            >
+              Editar
+            </button>
+
+            <button
+              class="btn btn-sm btn-outline-danger"
+              (click)="eliminarProyecto(proyecto.id)"
+            >
+              Archivar
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="proyectosFiltrados.length === 0">
+          <td colspan="7" class="text-center text-muted py-4">
+            No se encontraron proyectos.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
